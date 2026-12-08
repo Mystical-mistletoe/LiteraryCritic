@@ -31,6 +31,8 @@
             android:layout_height="56dp"
             android:layout_width="56dp"
             android:layout_gravity="bottom|end"
+            android:contentDescription="Добавить книгу"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_input_add"/>
     </FrameLayout>
 </LinearLayout>

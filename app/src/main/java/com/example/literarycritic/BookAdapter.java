@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class BookAdapter extends BaseAdapter {
     private final Context context;
@@ -59,7 +60,18 @@ public class BookAdapter extends BaseAdapter {
         titleText.setText(book.getTitle());
         authorText.setText(book.getAuthor());
         metaText.setText(book.getMetaText());
-
+        statusText.setText(book.getStatusText());
+        if (book.getReviewCount() > 0) {
+            ratingText.setVisibility(View.VISIBLE);
+            ratingText.setText(String.format(Locale.getDefault(),
+                    "★ %.1f", book.getAverageRating()));
+            reviewCountText.setVisibility(View.VISIBLE);
+            reviewCountText.setText(book.getReviewCount() + " отз.");
+        }
+        else{
+            reviewCountText.setVisibility(View.VISIBLE);
+            reviewCountText.setText(book.getReviewCount() + " отз.");
+        }
         return view;
     }
 }

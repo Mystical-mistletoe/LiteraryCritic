@@ -17,5 +17,5 @@
     <string name="genre_hint">Жанр</string>
     <string name="author_hint">Автор*</string>
     <string name="title_hint">Название*</string>
-    <string name="empty_library_hint">Библиотека пока пуста.\\nНажмите «+», чтобы добавить первую книгу.</string>
+    <string name="empty_library_hint">Библиотека пока пуста.\nНажмите «+», чтобы добавить первую книгу.</string>
 </resources>

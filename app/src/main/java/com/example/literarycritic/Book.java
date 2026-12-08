@@ -62,7 +62,7 @@ public class Book {
         return genre;
     }
     public void setGenre(String genre) {
-        this.genre = genre == null ? "" : genre;;
+        this.genre = genre == null ? "" : genre;
     }
 
     public int getYear() {

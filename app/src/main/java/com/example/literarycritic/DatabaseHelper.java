@@ -2,8 +2,11 @@ package com.example.literarycritic;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
+import java.security.MessageDigest;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "book_literary_critic.db";
@@ -61,8 +64,58 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().insert(TABLE_USERS, null, values);
     }
 
+    public long login(String username, String password)
+    {
+        String name = username == null ? "" : username.trim();
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT _id, password_hash FROM " + TABLE_USERS + " WHERE username = ?",
+                new String[]{name});
+        try {
+            if (cursor.moveToFirst()) {
+                String savedHash = cursor.getString(1);
+                if (savedHash.equals(hashPassword(password))) {
+                    return cursor.getLong(0);
+                }
+            }
+            return 0;
+        } finally {
+            cursor.close();
+        }
+    }
     private String hashPassword(String password) {
-        return password;
-        //TO DO
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = digest.digest(
+                    (password == null ? "" : password).getBytes("UTF-8"));
+            StringBuilder result = new StringBuilder();
+            for (byte b : bytes) {
+                result.append(String.format("%02x", b));
+            }
+            return result.toString();
+        }
+        catch (Exception e)
+        {
+            return "";
+        }
+    }
+
+    //создание начальных пользователей
+    public void seedDemoData() {
+        if (countRows(TABLE_USERS) > 0) {
+            return;
+        }
+        registerUser("KATE", "123");
+        registerUser("OMEL", "123");
+    }
+
+    //сколько строк в таблице
+    private int countRows(String table) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM " + table, null);
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        } finally {
+            cursor.close();
+        }
     }
 }
