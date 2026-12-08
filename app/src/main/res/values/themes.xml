@@ -6,4 +6,5 @@
     </style>
 
     <style name="Theme.LiteraryCritic" parent="Base.Theme.LiteraryCritic" />
+    <style name="Theme.LiteraryCritic.WithActionBar" parent="Theme.Material3.DayNight" />
 </resources>

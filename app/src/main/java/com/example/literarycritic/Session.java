@@ -28,4 +28,11 @@ public final class Session {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(KEY_USER_ID, 0);
     }
+    // забыть, кто вошел
+    public static void clear(Context context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply();
+    }
 }
