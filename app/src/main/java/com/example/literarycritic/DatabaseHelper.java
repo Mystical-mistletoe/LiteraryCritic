@@ -104,8 +104,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (countRows(TABLE_USERS) > 0) {
             return;
         }
-        registerUser("KATE", "123");
-        registerUser("OMEL", "123");
+        registerUser("KATE", "12345678");
+        registerUser("OMEL", "12345678");
     }
 
     //сколько строк в таблице

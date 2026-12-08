@@ -18,4 +18,11 @@
     <string name="author_hint">Автор*</string>
     <string name="title_hint">Название*</string>
     <string name="empty_library_hint">Библиотека пока пуста.\nНажмите «+», чтобы добавить первую книгу.</string>
+    <string name="register_short">Логин должен быть не короче 3 символов</string>
+    <string name="register_password_short">Пароль должен быть не короче 8 символов</string>
+    <string name="register_success">Аккаунт создан</string>
+    <string name="register_exists">Данный логин уже занят</string>
+    <string name="login_empty">Не введен логин и пароль</string>
+    <string name="login_error">Неверный логин и/или пароль</string>
+    <string name="demo_login">KATE 12345678</string>
 </resources>
