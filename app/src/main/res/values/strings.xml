@@ -5,4 +5,17 @@
     <string name="password_hint">Пароль</string>
     <string name="login_button">Войти</string>
     <string name="register_button">Зарегистрироваться</string>
+    <string name="about_book">О книге</string>
+    <string name="reviews_header">Рецензии</string>
+    <string name="no_reviews">Пока никто не оставил рецензию</string>
+    <string name="write_review">Написать рецензию</string>
+    <string name="save_book">Сохранить книгу</string>
+    <string name="status_hint">Статус чтения</string>
+    <string name="description_hint">Аннотация</string>
+    <string name="pages_hint">Страницы</string>
+    <string name="year_hint">Год издания</string>
+    <string name="genre_hint">Жанр</string>
+    <string name="author_hint">Автор*</string>
+    <string name="title_hint">Название*</string>
+    <string name="empty_library_hint">Библиотека пока пуста.\\nНажмите «+», чтобы добавить первую книгу.</string>
 </resources>
