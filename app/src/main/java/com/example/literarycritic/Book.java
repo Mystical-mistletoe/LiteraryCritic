@@ -55,7 +55,7 @@ public class Book {
         return author;
     }
     public void setAuthor(String author) {
-        this.author = author == null ? "" : genre;
+        this.author = author == null ? "" : author;
     }
 
     public String getGenre() {
