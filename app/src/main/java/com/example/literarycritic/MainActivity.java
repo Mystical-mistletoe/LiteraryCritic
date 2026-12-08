@@ -1,8 +1,12 @@
 package com.example.literarycritic;
 
+import android.content.Intent;
 import android.os.Bundle;
 
+import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ListView;
+import android.widget.TextView;
 
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,23 +21,54 @@ import java.util.List;
  */
 public class MainActivity extends AppCompatActivity {
 
-    private ListView bookList;
+    private DatabaseHelper db;
     private BookAdapter adapter;
-    //private List<Book> allBooks = new ArrayList<>();
+    private ListView bookList;
+    private TextView emptyView;
+    private List<Book> allBooks = new ArrayList<>();
     private List<Book> books = new ArrayList<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+
+        if (!Session.isLoggedIn(this)) {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_main);
+
+        db = new DatabaseHelper(this);
         bookList = findViewById(R.id.bookList);
+        emptyView = findViewById(R.id.emptyView);
+
+        ImageButton addButton = findViewById(R.id.addBookButton);
 
         adapter = new BookAdapter(this);
         bookList.setAdapter(adapter);
-        books.add(new Book("книга 2", "автор 2"));
-        books.add(new Book("книга 3", "автор 3"));
-        books.add(new Book("книга 1", "автор 1"));
-        adapter.setBooks(books);
 
+    }
+
+    private void loadBooks() {
+        allBooks = db.getBooks();
+        showBooks();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadBooks();
+    }
+
+    private void showBooks() {
+        List<Book> result = new ArrayList<>();
+
+        for (Book book : allBooks) {
+                result.add(book);
+        }
+        adapter.setBooks(result);
+        emptyView.setVisibility(View.GONE);
     }
 
 

@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "book_literary_critic.db";
@@ -101,11 +103,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     //создание начальных пользователей
     public void seedDemoData() {
-        if (countRows(TABLE_USERS) > 0) {
-            return;
+        if (countRows(TABLE_USERS) == 0) {
+            registerUser("KATE", "12345678");
+            registerUser("OMEL", "12345678");
         }
-        registerUser("KATE", "12345678");
-        registerUser("OMEL", "12345678");
+
+
+        if (countRows(TABLE_BOOKS) == 0) {
+            Book book = new Book("Я хочу в школу", "Жвалевский и Пастернак");
+            book.setGenre("Фантастика, сказка");
+            book.setYear(1967);
+            book.setPages(480);
+            book.setStatus(Book.STATUS_READ);
+            book.setDescription("Это фантастика, сказка и небывальщина. " +
+                    "В этой книге вы не встретите инопланетян," +
+                    " Бабу-ягу или, на худой конец, " +
+                    "говорящих животных. Зато познакомитесь с" +
+                    " удивительной школой, в которую ученики " +
+                    "по утрам бегут с одной мыслью: «Поскорее " +
+                    "бы!» В ней исполняются самые смелые мечты " +
+                    "— от полета на воздушном шаре до путешествия " +
+                    "на Эльбрус. В ней нет привычных «предметов» и " +
+                    "«параллелей», но есть куча проектов и братство " +
+                    "единомышленников. Словом, чудо, а не школа. " +
+                    "Однако, как всякое чудо, оно очень хрупко. " +
+                    "И в один непрекрасный день ученикам приходится " +
+                    "встать грудью на защиту своей мечты.");
+            addBook(book);
+        }
     }
 
     //сколько строк в таблице
@@ -117,5 +142,53 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } finally {
             cursor.close();
         }
+    }
+
+
+    public List<Book> getBooks() {
+        List<Book> books = new ArrayList<>();
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT " + BOOK_COLUMNS + " FROM " + TABLE_BOOKS
+                        + " ORDER BY created_at DESC, _id DESC", null);
+        try {
+            while (cursor.moveToNext()) {
+                books.add(readBook(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
+        return books;
+    }
+
+    private Book readBook(Cursor cursor) {
+        Book book = new Book();
+        book.setId(cursor.getLong(cursor.getColumnIndexOrThrow("_id")));
+        book.setTitle(cursor.getString(cursor.getColumnIndexOrThrow("title")));
+        book.setAuthor(cursor.getString(cursor.getColumnIndexOrThrow("author")));
+        book.setGenre(cursor.getString(cursor.getColumnIndexOrThrow("genre")));
+        book.setYear(cursor.getInt(cursor.getColumnIndexOrThrow("year")));
+        book.setPages(cursor.getInt(cursor.getColumnIndexOrThrow("pages")));
+        book.setStatus(cursor.getInt(cursor.getColumnIndexOrThrow("status")));
+        book.setDescription(cursor.getString(cursor.getColumnIndexOrThrow("description")));
+        book.setCreatedAt(cursor.getLong(cursor.getColumnIndexOrThrow("created_at")));
+        return book;
+    }
+
+    public long addBook(Book book) {
+        ContentValues values = bookValues(book);
+        values.put("created_at", System.currentTimeMillis());
+        return getWritableDatabase().insert(TABLE_BOOKS, null, values);
+    }
+
+    private ContentValues bookValues(Book book) {
+        ContentValues values = new ContentValues();
+        values.put("title", book.getTitle());
+        values.put("author", book.getAuthor());
+        values.put("genre", book.getGenre());
+        values.put("year", book.getYear());
+        values.put("pages", book.getPages());
+        values.put("status", book.getStatus());
+        values.put("description", book.getDescription());
+        return values;
     }
 }
