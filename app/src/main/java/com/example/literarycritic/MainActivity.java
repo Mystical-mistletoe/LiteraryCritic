@@ -3,6 +3,8 @@ package com.example.literarycritic;
 import android.content.Intent;
 import android.os.Bundle;
 import com.example.literarycritic.Session;
+
+import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
  */
 public class MainActivity extends AppCompatActivity {
 
+    private ListView bookList;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
