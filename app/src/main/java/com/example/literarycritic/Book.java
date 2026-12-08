@@ -116,4 +116,24 @@ public class Book {
         }
         return "В планах";
     }
+
+    public String getMetaText() {
+        StringBuilder builder = new StringBuilder();
+        if (year > 0) {
+            builder.append(year);
+        }
+        if (genre != null && !genre.trim().isEmpty()) {
+            if (builder.length() > 0) {
+                builder.append(" * ");
+            }
+            builder.append(genre.trim());
+        }
+        if (pages > 0) {
+            if (builder.length() > 0) {
+                builder.append(" * ");
+            }
+            builder.append(pages).append(" стр.");
+        }
+        return builder.toString();
+    }
 }
