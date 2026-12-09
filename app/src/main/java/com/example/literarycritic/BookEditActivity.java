@@ -1,5 +1,7 @@
 package com.example.literarycritic;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -13,6 +15,14 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class BookEditActivity extends AppCompatActivity {
+
+    private static final String EXTRA_BOOK_ID = "edit_book_id";
+
+    public static Intent createIntent(Context context, long bookId) {
+        Intent intent = new Intent(context, BookEditActivity.class);
+        intent.putExtra(EXTRA_BOOK_ID, bookId);
+        return intent;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

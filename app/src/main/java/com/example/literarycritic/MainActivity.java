@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
@@ -62,6 +63,27 @@ public class MainActivity extends AppCompatActivity {
         adapter = new BookAdapter(this);
         bookList.setAdapter(adapter);
 
+        // Нажатие на строку списка открывает карточку книги.
+        bookList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                openBook(adapter.getItem(position).getId());
+            }
+        });
+
+        addButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(BookEditActivity.createIntent(MainActivity.this, -1L));
+            }
+        });
+
+    }
+
+    private void openBook(long bookId) {
+        Intent intent = new Intent(this, BookDetailActivity.class);
+        intent.putExtra(BookDetailActivity.EXTRA_BOOK_ID, bookId);
+        startActivity(intent);
     }
 
     private void loadBooks() {

@@ -112,7 +112,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (countRows(TABLE_BOOKS) == 0) {
             Book book = new Book("Я хочу в школу", "Жвалевский и Пастернак");
             book.setGenre("Фантастика, сказка");
-            book.setYear(1967);
+            book.setYear(2012);
             book.setPages(480);
             book.setStatus(Book.STATUS_READ);
             book.setDescription("Это фантастика, сказка и небывальщина. " +
@@ -130,6 +130,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "И в один непрекрасный день ученикам приходится " +
                     "встать грудью на защиту своей мечты.");
             addBook(book);
+            Book girlFromEarth = new Book("Девочка с Земли", "Кир Булычёв");
+            girlFromEarth.setGenre("Научная фантастика, детская литература");
+            girlFromEarth.setYear(1974);
+            girlFromEarth.setPages(240);
+            girlFromEarth.setStatus(Book.STATUS_READ);
+            girlFromEarth.setDescription("Повесть о девочке из будущего. " +
+                    "Алиса Селезнёва, дочь знаменитого капитана «Пегаса», " +
+                    "прилетает из конца XXI века в гости к прабабушке — " +
+                    "в 1974 год. Ей предстоит познакомиться с миром, " +
+                    "где космос пока остаётся мечтой, заполучить " +
+                    "космический корабль и вместе с эльфийским " +
+                    "астронавтом Риэлом отправиться в путешествие " +
+                    "через пространства и времена. А ещё — столкнуться " +
+                    "с авантюристом Могустовым, который мечтает " +
+                    "присвоить чужое имущество и заполучить в свои руки " +
+                    "редкую книгу о Шахерезаде и эльфах. Приключение, " +
+                    "в котором встретились сказка и научная фантастика, " +
+                    "а заодно — прошлое и будущее.");
+            addBook(girlFromEarth);
+
+            Book throughMirrors = new Book("Сквозь зеркала", "Кристель Дабо");
+            throughMirrors.setGenre("Фэнтези");
+            throughMirrors.setYear(2013);
+            throughMirrors.setPages(512);
+            throughMirrors.setStatus(Book.STATUS_READ);
+            throughMirrors.setDescription("Первая книга цикла «Путешественница сквозь миры». " +
+                    "Офелия — дочь знатной семьи зеркальщиков из Анконии. " +
+                    "Она умеет путешествовать сквозь зеркала и читать " +
+                    "прошлое предметов, стоит лишь к ним прикоснуться. " +
+                    "Но её совсем не радует весть о том, что теперь она " +
+                    "обещана в жёны Ториэлю — наследнику клана Полынь " +
+                    "из соседнего полюса Аркадии, где правит недоверие " +
+                    "и семейные узы крепче законов. Вместе со своей " +
+                    "любимицей — духом-компаньоном Береном — Офелии " +
+                    "предстоит пройти через чужой враждебный мир, где " +
+                    "за каждом зеркале может скрываться ловушка, а за " +
+                    "каждым знакомым — предатель. И постараться раскрыть " +
+                    "тайну, из-за которой её семье грозит гибель.");
+            addBook(throughMirrors);
         }
     }
 
@@ -144,20 +183,46 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-
     public List<Book> getBooks() {
         List<Book> books = new ArrayList<>();
+
         Cursor cursor = getReadableDatabase().rawQuery(
                 "SELECT " + BOOK_COLUMNS + " FROM " + TABLE_BOOKS
-                        + " ORDER BY created_at DESC, _id DESC", null);
+                        + " ORDER BY created_at DESC, _id DESC",
+                null);
+
         try {
             while (cursor.moveToNext()) {
-                books.add(readBook(cursor));
+                Book book = readBook(cursor);
+                loadRating(book);
+                books.add(book);
             }
         } finally {
             cursor.close();
         }
         return books;
+    }
+
+    public Book getBook(long bookId) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT " + BOOK_COLUMNS + " FROM " + TABLE_BOOKS
+                        + "  WHERE _id = ?",
+                    new String[]{String.valueOf(bookId)});
+        try {
+            while (cursor.moveToFirst()) {
+                Book book = readBook(cursor);
+                loadRating(book);
+                return book;
+            }
+            return null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    //средняя оценка и кол-во рецензий одной книги
+    private void loadRating(Book book) {
+
     }
 
     private Book readBook(Cursor cursor) {
@@ -191,4 +256,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("description", book.getDescription());
         return values;
     }
+
+
 }

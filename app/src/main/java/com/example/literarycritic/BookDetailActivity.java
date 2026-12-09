@@ -1,6 +1,7 @@
 package com.example.literarycritic;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -12,8 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 public class BookDetailActivity extends AppCompatActivity {
 
 
-
-
+    public static final String EXTRA_BOOK_ID = "extra_book_id";
+    private DatabaseHelper db;
     private long bookId;
     private Book book;
 
@@ -31,6 +32,10 @@ public class BookDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_book_detail);
+
+        bookId = getIntent().getLongExtra(EXTRA_BOOK_ID, -1L);
+        db = new DatabaseHelper(this);
+
         titleText = findViewById(R.id.detailTitle);
         authorText = findViewById(R.id.detailAuthor);
         metaText = findViewById(R.id.detailMeta);
@@ -41,9 +46,43 @@ public class BookDetailActivity extends AppCompatActivity {
         reviewsContainer = findViewById(R.id.reviewsContainer);
         writeReviewButton = findViewById(R.id.writeReviewButton);
     }
-    private void loadbook()
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // После сохранения рецензии данные нужно перечитать.
+        loadBook();
+    }
+    private void loadBook()
     {
+        book = db.getBook(bookId);
+        if (book == null) {
+            finish();
+            return;
+        }
 
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(book.getTitle());
+        }
+
+        titleText.setText(book.getTitle());
+        authorText.setText(book.getAuthor());
+        metaText.setText(book.getMetaText());
+
+        statusText.setText(book.getStatusText());
+
+        // Средняя оценка по всем рецензиям.
+        if (book.getReviewCount() > 0) {
+            averageText.setText(getString(R.string.average_rating, book.getRatingText()));
+        } else {
+            averageText.setText(R.string.no_ratings_yet);
+        }
+
+        descriptionText.setText(TextUtils.isEmpty(book.getDescription())
+                ? getString(R.string.detail_no_description)
+                : book.getDescription());
+
+        showReviews();
+        updateReviewButton();
     }
     private void showReviews()
     {

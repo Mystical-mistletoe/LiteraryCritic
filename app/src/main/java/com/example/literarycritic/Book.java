@@ -1,5 +1,7 @@
 package com.example.literarycritic;
 
+import java.util.Locale;
+
 /**
  * класс книг
  * хранит поля одной книги
@@ -135,5 +137,13 @@ public class Book {
             builder.append(pages).append(" стр.");
         }
         return builder.toString();
+    }
+
+    //Строка вида ★ 4,5. Если оценок нет - пустая строка
+    public String getRatingText() {
+        if (averageRating <= 0f) {
+            return "";
+        }
+        return String.format(Locale.getDefault(), "★ %.1f", averageRating);
     }
 }

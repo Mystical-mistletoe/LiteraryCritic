@@ -31,4 +31,7 @@
     <string name="action_about">О приложении</string>
     <string name="action_stats">Статистика</string>
     <string name="empty_search_hint">Ничего не найдено. Изменить запрос?</string>
+    <string name="average_rating">Средняя оценка: %1$s</string>
+    <string name="detail_no_description">Аннотация пока не добавлена</string>
+    <string name="no_ratings_yet">Пока нет оценок</string>
 </resources>
