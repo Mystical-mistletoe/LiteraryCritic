@@ -15,6 +15,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TABLE_BOOKS = "books";
     private static final int DB_VERSION = 3;
     private static final String TABLE_USERS = "users";
+    private static final String TABLE_REVIEWS = "reviews";
     private static final String BOOK_COLUMNS =
             "_id, title, author, genre, year, " +
                     "pages, status, description, " +
@@ -220,6 +221,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    // Добавляет книгу и возвращает ее новый id
+    public long addBook(Book book) {
+        ContentValues values = bookValues(book);
+        values.put("created_at", System.currentTimeMillis());
+        return getWritableDatabase().insert(TABLE_BOOKS, null, values);
+    }
+
+    // Сохраняет изменения существующей книги
+    public void updateBook(Book book) {
+        getWritableDatabase().update(TABLE_BOOKS, bookValues(book),
+                "_id = ?", new String[]{String.valueOf(book.getId())});
+    }
+
+    // Удаляет книгу. ее рецензии удалятся каскадно
+    public void deleteBook(long bookId) {
+        getWritableDatabase().delete(TABLE_BOOKS, "_id = ?",
+                new String[]{String.valueOf(bookId)});
+    }
+
     //средняя оценка и кол-во рецензий одной книги
     private void loadRating(Book book) {
 
@@ -239,11 +259,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return book;
     }
 
-    public long addBook(Book book) {
-        ContentValues values = bookValues(book);
-        values.put("created_at", System.currentTimeMillis());
-        return getWritableDatabase().insert(TABLE_BOOKS, null, values);
-    }
 
     private ContentValues bookValues(Book book) {
         ContentValues values = new ContentValues();
@@ -258,4 +273,86 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+    public void deleteReview(long bookId, long userId) {
+        getWritableDatabase().delete(TABLE_REVIEWS,
+                "book_id = ? AND user_id = ?",
+                new String[]{String.valueOf(bookId), String.valueOf(userId)});
+    }
+
+    public long saveReview(Review review) {
+        ContentValues values = new ContentValues();
+        values.put("book_id", review.getBookId());
+        values.put("user_id", review.getUserId());
+        values.put("rating", review.getRating());
+        values.put("summary", review.getSummary());
+        values.put("review_text", review.getReviewText());
+        values.put("quote", review.getQuote());
+        values.put("updated_at", System.currentTimeMillis());
+
+        if (review.getId() > 0) {
+            getWritableDatabase().update(TABLE_REVIEWS, values,
+                    "_id = ?", new String[]{String.valueOf(review.getId())});
+            return review.getId();
+        }
+
+        values.put("created_at", System.currentTimeMillis());
+        long id = getWritableDatabase().insert(TABLE_REVIEWS, null, values);
+        review.setId(id);
+        return id;
+    }
+
+    public List<Review> getReviews(long bookId) {
+        List<Review> reviews = new ArrayList<>();
+
+        Cursor cursor = getReadableDatabase().rawQuery(
+                reviewSelect() + " WHERE r.book_id = ?"
+                        + " ORDER BY r.updated_at DESC, r._id DESC",
+                new String[]{String.valueOf(bookId)});
+
+        try {
+            while (cursor.moveToNext()) {
+                reviews.add(readReview(cursor));
+            }
+        } finally {
+            cursor.close();
+        }
+        return reviews;
+    }
+    public int countReviews() {
+        return countRows(TABLE_REVIEWS);
+    }
+    public Review getReview(long bookId, long userId) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                reviewSelect() + " WHERE r.book_id = ? AND r.user_id = ?",
+                new String[]{String.valueOf(bookId), String.valueOf(userId)});
+
+        try {
+            return cursor.moveToFirst() ? readReview(cursor) : null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private String reviewSelect() {
+        return "SELECT r._id, r.book_id, r.user_id, r.rating, r.summary, "
+                + "r.review_text, r.quote, r.created_at, r.updated_at, "
+                + "u.username AS username "
+                + "FROM " + TABLE_REVIEWS + " r "
+                + "JOIN " + TABLE_USERS + " u ON u._id = r.user_id";
+    }
+
+    private Review readReview(Cursor cursor) {
+        Review review = new Review();
+        review.setId(cursor.getLong(cursor.getColumnIndexOrThrow("_id")));
+        review.setBookId(cursor.getLong(cursor.getColumnIndexOrThrow("book_id")));
+        review.setUserId(cursor.getLong(cursor.getColumnIndexOrThrow("user_id")));
+        review.setRating(cursor.getInt(cursor.getColumnIndexOrThrow("rating")));
+        review.setSummary(cursor.getString(cursor.getColumnIndexOrThrow("summary")));
+        review.setReviewText(cursor.getString(cursor.getColumnIndexOrThrow("review_text")));
+        review.setQuote(cursor.getString(cursor.getColumnIndexOrThrow("quote")));
+        review.setCreatedAt(cursor.getLong(cursor.getColumnIndexOrThrow("created_at")));
+        review.setUpdatedAt(cursor.getLong(cursor.getColumnIndexOrThrow("updated_at")));
+        review.setUsername(cursor.getString(cursor.getColumnIndexOrThrow("username")));
+        return review;
+    }
 }
