@@ -13,7 +13,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DB_NAME = "book_literary_critic.db";
     private static final String TABLE_BOOKS = "books";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
     private static final String TABLE_USERS = "users";
     private static final String TABLE_REVIEWS = "reviews";
     private static final String BOOK_COLUMNS =
@@ -41,6 +41,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "description TEXT, "
                 + "created_at INTEGER NOT NULL)"
         );
+        db.execSQL("CREATE TABLE " + TABLE_REVIEWS + " ("
+                + "_id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "book_id INTEGER NOT NULL, "
+                + "user_id INTEGER NOT NULL, "
+                + "rating INTEGER NOT NULL, "
+                + "summary TEXT, "
+                + "review_text TEXT, "
+                + "quote TEXT, "
+                + "created_at INTEGER NOT NULL, "
+                + "updated_at INTEGER NOT NULL, "
+                + "UNIQUE(book_id, user_id), "
+                + "FOREIGN KEY(book_id) REFERENCES " + TABLE_BOOKS + "(_id) ON DELETE CASCADE, "
+                + "FOREIGN KEY(user_id) REFERENCES " + TABLE_USERS + "(_id) ON DELETE CASCADE)");
     }
     @Override
     public void onConfigure(SQLiteDatabase db) {
@@ -54,6 +67,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_BOOKS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         onCreate(db);
     }
@@ -104,72 +118,97 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     //создание начальных пользователей
     public void seedDemoData() {
-        if (countRows(TABLE_USERS) == 0) {
-            registerUser("KATE", "12345678");
-            registerUser("OMEL", "12345678");
+        // Если пользователи уже есть без демо данных
+        if (countRows(TABLE_USERS) > 0) {
+            return;
         }
 
+        long kateId = registerUser("KATE", "12345678");
+        long omelId = registerUser("OMEL", "12345678");
 
-        if (countRows(TABLE_BOOKS) == 0) {
-            Book book = new Book("Я хочу в школу", "Жвалевский и Пастернак");
-            book.setGenre("Фантастика, сказка");
-            book.setYear(2012);
-            book.setPages(480);
-            book.setStatus(Book.STATUS_READ);
-            book.setDescription("Это фантастика, сказка и небывальщина. " +
-                    "В этой книге вы не встретите инопланетян," +
-                    " Бабу-ягу или, на худой конец, " +
-                    "говорящих животных. Зато познакомитесь с" +
-                    " удивительной школой, в которую ученики " +
-                    "по утрам бегут с одной мыслью: «Поскорее " +
-                    "бы!» В ней исполняются самые смелые мечты " +
-                    "— от полета на воздушном шаре до путешествия " +
-                    "на Эльбрус. В ней нет привычных «предметов» и " +
-                    "«параллелей», но есть куча проектов и братство " +
-                    "единомышленников. Словом, чудо, а не школа. " +
-                    "Однако, как всякое чудо, оно очень хрупко. " +
-                    "И в один непрекрасный день ученикам приходится " +
-                    "встать грудью на защиту своей мечты.");
-            addBook(book);
-            Book girlFromEarth = new Book("Девочка с Земли", "Кир Булычёв");
-            girlFromEarth.setGenre("Научная фантастика, детская литература");
-            girlFromEarth.setYear(1974);
-            girlFromEarth.setPages(240);
-            girlFromEarth.setStatus(Book.STATUS_READ);
-            girlFromEarth.setDescription("Повесть о девочке из будущего. " +
-                    "Алиса Селезнёва, дочь знаменитого капитана «Пегаса», " +
-                    "прилетает из конца XXI века в гости к прабабушке — " +
-                    "в 1974 год. Ей предстоит познакомиться с миром, " +
-                    "где космос пока остаётся мечтой, заполучить " +
-                    "космический корабль и вместе с эльфийским " +
-                    "астронавтом Риэлом отправиться в путешествие " +
-                    "через пространства и времена. А ещё — столкнуться " +
-                    "с авантюристом Могустовым, который мечтает " +
-                    "присвоить чужое имущество и заполучить в свои руки " +
-                    "редкую книгу о Шахерезаде и эльфах. Приключение, " +
-                    "в котором встретились сказка и научная фантастика, " +
-                    "а заодно — прошлое и будущее.");
-            addBook(girlFromEarth);
+        Book book = new Book("Я хочу в школу", "Жвалевский и Пастернак");
+        book.setGenre("Фантастика, сказка");
+        book.setYear(2012);
+        book.setPages(480);
+        book.setStatus(Book.STATUS_READ);
+        book.setDescription("Это фантастика, сказка и небывальщина. " +
+                "В этой книге вы не встретите инопланетян," +
+                " Бабу-ягу или, на худой конец, " +
+                "говорящих животных. Зато познакомитесь с" +
+                " удивительной школой, в которую ученики " +
+                "по утрам бегут с одной мыслью: «Поскорее " +
+                "бы!» В ней исполняются самые смелые мечты " +
+                "— от полета на воздушном шаре до путешествия " +
+                "на Эльбрус. В ней нет привычных «предметов» и " +
+                "«параллелей», но есть куча проектов и братство " +
+                "единомышленников. Словом, чудо, а не школа. " +
+                "Однако, как всякое чудо, оно очень хрупко. " +
+                "И в один непрекрасный день ученикам приходится " +
+                "встать грудью на защиту своей мечты.");
+        long schoolId = addBook(book);
 
-            Book throughMirrors = new Book("Сквозь зеркала", "Кристель Дабо");
-            throughMirrors.setGenre("Фэнтези");
-            throughMirrors.setYear(2013);
-            throughMirrors.setPages(512);
-            throughMirrors.setStatus(Book.STATUS_READ);
-            throughMirrors.setDescription("Первая книга цикла «Путешественница сквозь миры». " +
-                    "Офелия — дочь знатной семьи зеркальщиков из Анконии. " +
-                    "Она умеет путешествовать сквозь зеркала и читать " +
-                    "прошлое предметов, стоит лишь к ним прикоснуться. " +
-                    "Но её совсем не радует весть о том, что теперь она " +
-                    "обещана в жёны Ториэлю — наследнику клана Полынь " +
-                    "из соседнего полюса Аркадии, где правит недоверие " +
-                    "и семейные узы крепче законов. Вместе со своей " +
-                    "любимицей — духом-компаньоном Береном — Офелии " +
-                    "предстоит пройти через чужой враждебный мир, где " +
-                    "за каждом зеркале может скрываться ловушка, а за " +
-                    "каждым знакомым — предатель. И постараться раскрыть " +
-                    "тайну, из-за которой её семье грозит гибель.");
-            addBook(throughMirrors);
+        Book girlFromEarth = new Book("Девочка с Земли", "Кир Булычёв");
+        girlFromEarth.setGenre("Научная фантастика, детская литература");
+        girlFromEarth.setYear(1974);
+        girlFromEarth.setPages(240);
+        girlFromEarth.setStatus(Book.STATUS_READ);
+        girlFromEarth.setDescription("Повесть о девочке из будущего. " +
+                "Алиса Селезнёва, дочь знаменитого капитана «Пегаса», " +
+                "прилетает из конца XXI века в гости к прабабушке — " +
+                "в 1974 год. Ей предстоит познакомиться с миром, " +
+                "где космос пока остаётся мечтой, заполучить " +
+                "космический корабль и вместе с эльфийским " +
+                "астронавтом Риэлом отправиться в путешествие " +
+                "через пространства и времена. А ещё — столкнуться " +
+                "с авантюристом Могустовым, который мечтает " +
+                "присвоить чужое имущество и заполучить в свои руки " +
+                "редкую книгу о Шахерезаде и эльфах. Приключение, " +
+                "в котором встретились сказка и научная фантастика, " +
+                "а заодно — прошлое и будущее.");
+        long aliceId = addBook(girlFromEarth);
+
+        Book throughMirrors = new Book("Сквозь зеркала", "Кристель Дабо");
+        throughMirrors.setGenre("Фэнтези");
+        throughMirrors.setYear(2013);
+        throughMirrors.setPages(512);
+        throughMirrors.setStatus(Book.STATUS_READ);
+        throughMirrors.setDescription("Первая книга цикла «Путешественница сквозь миры». " +
+                "Офелия — дочь знатной семьи зеркальщиков из Анконии. " +
+                "Она умеет путешествовать сквозь зеркала и читать " +
+                "прошлое предметов, стоит лишь к ним прикоснуться. " +
+                "Но её совсем не радует весть о том, что теперь она " +
+                "обещана в жёны Ториэлю — наследнику клана Полынь " +
+                "из соседнего полюса Аркадии, где правит недоверие " +
+                "и семейные узы крепче законов. Вместе со своей " +
+                "любимицей — духом-компаньоном Береном — Офелии " +
+                "предстоит пройти через чужой враждебный мир, где " +
+                "за каждом зеркале может скрываться ловушка, а за " +
+                "каждым знакомым — предатель. И постараться раскрыть " +
+                "тайну, из-за которой её семье грозит гибель.");
+        long mirrorsId = addBook(throughMirrors);
+
+        //  авторы разные.
+        if (kateId > 0) {
+            saveReview(new Review(schoolId, kateId, 5,
+                    "Книга о школе, в которую хочется бежать по утрам.",
+                    "Читается легко, но поднимает серьезные темы: "
+                            + "что делать, когда мечта не нужна взрослым, "
+                            + "и как ее защитить.",
+                    "Чудо, а не школа."));
+
+            saveReview(new Review(mirrorsId, kateId, 4,
+                    "Красивое фэнтези с необычной героиней.",
+                    "Офелия не воин и не маг - она читает прошлое предметов. "
+                            + "Именно это делает историю живой.",
+                    ""));
+        }
+
+        if (omelId > 0) {
+            saveReview(new Review(aliceId, omelId, 5,
+                    "Алиса Селезнева - героиня моего детства.",
+                    "Приключения, будущее и немного сказки. "
+                            + "Отлично перечитывается и во взрослом возрасте.",
+                    ""));
         }
     }
 
@@ -242,6 +281,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     //средняя оценка и кол-во рецензий одной книги
     private void loadRating(Book book) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT AVG(rating), COUNT(*) FROM " + TABLE_REVIEWS
+                        + " WHERE book_id = ?",
+                new String[]{String.valueOf(book.getId())});
+
+        try {
+            if (cursor.moveToFirst()) {
+                // Если рецензий нет, AVG() вернет NULL.
+                book.setAverageRating(cursor.isNull(0) ? 0f : cursor.getFloat(0));
+                book.setReviewCount(cursor.getInt(1));
+            }
+        } finally {
+            cursor.close();
+        }
 
     }
 

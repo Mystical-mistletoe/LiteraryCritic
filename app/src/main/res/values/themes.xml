@@ -1,10 +1,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.LiteraryCritic" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.LiteraryCritic" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/brown_700</item>
+        <item name="colorPrimaryDark">@color/brown_900</item>
+        <item name="colorAccent">@color/gold</item>
+        <item name="android:windowBackground">@color/sand_50</item>
+        <item name="android:statusBarColor">@color/brown_900</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/sand_50</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
     <style name="Theme.LiteraryCritic" parent="Base.Theme.LiteraryCritic" />
-    <style name="Theme.LiteraryCritic.WithActionBar" parent="Theme.Material3.DayNight" />
+    <style name="Theme.LiteraryCritic.WithActionBar" parent="Base.Theme.LiteraryCritic" />
+
+    <style name="Theme.LiteraryCritic.Login" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/brown_700</item>
+        <item name="colorPrimaryDark">@color/brown_900</item>
+        <item name="colorAccent">@color/gold</item>
+        <item name="android:windowBackground">@color/sand_50</item>
+        <item name="android:statusBarColor">@color/brown_900</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/sand_50</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
 </resources>
